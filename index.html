@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KU 선착순 행사 신청 시스템</title>
+  <!-- Google Fonts for Outfit and Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Background Glows -->
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <div class="app-container">
+    <!-- Header (Screens >= 2.2 will show this) -->
+    <header id="main-header" class="main-header hidden">
+      <div class="header-left">
+        <span class="dept-badge" id="header-user-dept">학과 미설정</span>
+      </div>
+      <div class="header-right">
+        <button id="menu-toggle-btn" class="menu-btn" aria-label="메뉴 열기">
+          <div class="bar"></div>
+          <div class="bar"></div>
+          <div class="bar"></div>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN VIEW CONTAINER -->
+    <main class="view-viewport">
+      
+      <!-- 2.1. INITIAL LOGIN SCREEN -->
+      <section id="view-login" class="view-section active">
+        <div class="card glass-card fade-in">
+          <div class="card-logo">
+            <span class="logo-emoji">🎟️</span>
+            <h1>KU EVENT</h1>
+            <p>선착순 행사 신청 시스템</p>
+          </div>
+          
+          <form id="login-form" class="auth-form" onsubmit="return false;">
+            <div class="input-group">
+              <label for="login-id">아이디</label>
+              <input type="text" id="login-id" placeholder="ID를 입력하세요" required autocomplete="username">
+            </div>
+            <div class="input-group">
+              <label for="login-pw">비밀번호</label>
+              <input type="password" id="login-pw" placeholder="Password를 입력하세요" required autocomplete="current-password">
+            </div>
+            <button type="submit" id="login-submit-btn" class="btn btn-primary btn-glow">로그인</button>
+          </form>
+
+          <div class="auth-links">
+            <button type="button" id="btn-go-find-id" class="link-btn">아이디 찾기</button>
+            <span class="divider">|</span>
+            <button type="button" id="btn-go-find-pw" class="link-btn">비밀번호 찾기</button>
+            <span class="divider">|</span>
+            <button type="button" id="btn-go-signup" class="link-btn highlight-link">회원가입</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2.1. SIGN UP SCREEN -->
+      <section id="view-signup" class="view-section hidden">
+        <div class="card glass-card fade-in">
+          <div class="card-header">
+            <h2>회원가입</h2>
+            <p>정보를 정확히 입력해 주세요.</p>
+          </div>
+          
+          <form id="signup-form" class="auth-form" onsubmit="return false;">
+            <div class="input-group">
+              <label for="signup-name">이름</label>
+              <input type="text" id="signup-name" placeholder="이름을 입력하세요" required>
+            </div>
+            <div class="input-group">
+              <label for="signup-sid">학번</label>
+              <input type="text" id="signup-sid" placeholder="학번 10자리를 입력하세요" required maxlength="10" pattern="[0-9]{10}">
+            </div>
+            <div class="input-group">
+              <label for="signup-dept">학과</label>
+              <input type="text" id="signup-dept" placeholder="학과명을 입력하세요" required>
+            </div>
+            <div class="input-group">
+              <label for="signup-birth">생년월일</label>
+              <input type="date" id="signup-birth" required>
+            </div>
+            <div class="input-group">
+              <label for="signup-id">아이디</label>
+              <input type="text" id="signup-id" placeholder="아이디를 입력하세요" required autocomplete="username">
+            </div>
+            <div class="input-group">
+              <label for="signup-pw">비밀번호</label>
+              <input type="password" id="signup-pw" placeholder="비밀번호를 입력하세요" required autocomplete="new-password">
+            </div>
+            
+            <button type="button" id="btn-signup-verify" class="btn btn-secondary margin-top-sm">본인인증</button>
+          </form>
+
+          <div class="auth-links">
+            <button type="button" class="btn-back-to-login link-btn">로그인 화면으로 돌아가기</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2.1. SIGN UP SUCCESS SCREEN -->
+      <section id="view-signup-success" class="view-section hidden">
+        <div class="card glass-card text-center fade-in">
+          <div class="success-icon">🎉</div>
+          <h2>회원 가입 완료</h2>
+          <p class="success-msg">성공적으로 회원가입이 완료되었습니다.<br>지금 로그인하여 행사를 신청해 보세요!</p>
+          <button type="button" class="btn btn-primary btn-back-to-login margin-top-lg">로그인 화면으로</button>
+        </div>
+      </section>
+
+      <!-- 2.2. EVENT SELECTION SCREEN -->
+      <section id="view-events" class="view-section hidden">
+        <div class="container fade-in">
+          <div class="section-title-row">
+            <h2>진행 중인 행사</h2>
+            <button id="btn-open-add-event" class="btn btn-add-event" title="행사 추가">추가🪶</button>
+          </div>
+          
+          <div id="events-grid" class="events-grid">
+            <!-- Dynamic events will be injected here -->
+          </div>
+        </div>
+      </section>
+
+      <!-- 2.3. EVENT APPLICATION (FCFS) SCREEN -->
+      <section id="view-apply" class="view-section hidden">
+        <div class="card glass-card fade-in">
+          <button type="button" class="btn-back-to-events back-arrow-btn" aria-label="뒤로가기">←</button>
+          
+          <div class="event-apply-header text-center">
+            <span class="event-badge" id="apply-event-type">EVENT</span>
+            <h2 id="apply-event-title">행사 제목</h2>
+            <p id="apply-event-desc">행사 상세 설명</p>
+          </div>
+          
+          <!-- Server Time Panel -->
+          <div class="server-time-card">
+            <div class="time-label">실시간 서버 시간</div>
+            <div class="time-display" id="server-time-display">16:22:14.<span class="ms">000</span></div>
+            <div class="time-target" id="apply-event-target-time">신청 시작 시간: 2026-06-20 18:00:00</div>
+          </div>
+
+          <!-- Apply Button -->
+          <div class="apply-action-container">
+            <button type="button" id="btn-submit-apply" class="btn btn-apply-now disabled">신청 대기 중...</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2.4. APPLICATION COMPLETED SCREEN -->
+      <section id="view-apply-success" class="view-section hidden">
+        <div class="card glass-card text-center fade-in">
+          <div class="apply-success-icon">✓</div>
+          <h2>신청이 완료되었습니다</h2>
+          <p class="apply-success-details" id="apply-success-time-log">신청 시각: 2026-06-20 16:22:15.002</p>
+          <button type="button" class="btn btn-secondary btn-back-to-events margin-top-lg">이전</button>
+        </div>
+      </section>
+
+      <!-- 2.6. PERSONAL INFO SCREEN -->
+      <section id="view-profile" class="view-section hidden">
+        <div class="card glass-card fade-in">
+          <button type="button" class="btn-back-to-events back-arrow-btn" aria-label="뒤로가기">←</button>
+          <div class="card-header">
+            <h2>개인정보 확인</h2>
+            <p>보안을 위해 개인정보를 소중히 다뤄주세요.</p>
+          </div>
+
+          <!-- Read-only View -->
+          <div id="profile-read-mode" class="profile-details-list">
+            <div class="profile-item">
+              <span class="item-label">이름</span>
+              <span class="item-val" id="profile-name">홍길동</span>
+            </div>
+            <div class="profile-item">
+              <span class="item-label">학번</span>
+              <span class="item-val" id="profile-sid">202112345</span>
+            </div>
+            <div class="profile-item">
+              <span class="item-label">학과</span>
+              <span class="item-val" id="profile-dept">컴퓨터학과</span>
+            </div>
+            <div class="profile-item">
+              <span class="item-label">생년월일</span>
+              <span class="item-val" id="profile-birth">2002년 01월 01일</span>
+            </div>
+            <div class="profile-item">
+              <span class="item-label">아이디</span>
+              <span class="item-val" id="profile-id">testuser</span>
+            </div>
+            
+            <button type="button" id="btn-start-edit-profile" class="btn btn-primary margin-top-lg">개인정보 수정</button>
+          </div>
+
+          <!-- Password Prompt Screen (shows after clicking Edit Personal Info) -->
+          <div id="profile-pw-prompt" class="profile-pw-prompt-box hidden">
+            <p class="prompt-text">수정하려면 비밀번호를 다시 입력해 주세요.</p>
+            <div class="pw-prompt-input-row">
+              <input type="password" id="profile-confirm-pw" placeholder="비밀번호 입력" required autocomplete="current-password">
+              <button type="button" id="btn-confirm-profile-pw" class="btn btn-primary">확인</button>
+            </div>
+            <div id="profile-pw-error" class="error-text hidden">비밀번호가 틀렸습니다</div>
+          </div>
+
+          <!-- Edit Mode View -->
+          <form id="profile-edit-form" class="profile-edit-box hidden" onsubmit="return false;">
+            <div class="input-group">
+              <label for="edit-name">이름</label>
+              <input type="text" id="edit-name" required>
+            </div>
+            <div class="input-group">
+              <label for="edit-sid">학번</label>
+              <input type="text" id="edit-sid" required maxlength="10" pattern="[0-9]{10}">
+            </div>
+            <div class="input-group">
+              <label for="edit-dept">학과</label>
+              <input type="text" id="edit-dept" required>
+            </div>
+            <div class="input-group">
+              <label for="edit-id">아이디</label>
+              <input type="text" id="edit-id" required autocomplete="username">
+            </div>
+            <div class="input-group">
+              <label for="edit-pw">비밀번호 변경 (비워두면 기존 비밀번호 유지)</label>
+              <input type="password" id="edit-pw" placeholder="새 비밀번호 입력" autocomplete="new-password">
+            </div>
+
+            <div class="btn-row margin-top-lg">
+              <button type="button" id="btn-cancel-edit" class="btn btn-secondary">취소</button>
+              <button type="submit" id="btn-save-profile" class="btn btn-primary">저장 완료</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- 2.7. APPLICATION LIST (신청목록) SCREEN -->
+      <section id="view-my-applications" class="view-section hidden">
+        <div class="container fade-in">
+          <div class="section-title-row">
+            <button type="button" class="btn-back-to-events back-arrow-btn inline-back" aria-label="뒤로가기">←</button>
+            <h2>나의 신청 목록</h2>
+          </div>
+          
+          <div id="my-apps-list" class="my-apps-list">
+            <!-- Dynamic application list will be injected here -->
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 2.5. MENU DRAWER (메뉴창 화면) -->
+    <div id="menu-drawer" class="menu-drawer">
+      <div class="menu-drawer-backdrop" id="menu-drawer-backdrop"></div>
+      <div class="menu-drawer-content">
+        <div class="menu-header">
+          <span class="menu-user-id" id="menu-username">testuser</span>
+          <button id="menu-close-btn" class="close-btn" aria-label="메뉴 닫기">&times;</button>
+        </div>
+        <nav class="menu-nav">
+          <a href="#" id="menu-link-profile" class="menu-item">
+            <span class="icon">👤</span> 개인정보확인
+          </a>
+          <a href="#" id="menu-link-my-apps" class="menu-item">
+            <span class="icon">📋</span> 신청목록
+          </a>
+          <a href="#" id="menu-link-logout" class="menu-item logout-item">
+            <span class="icon">🚪</span> 로그아웃
+          </a>
+        </nav>
+      </div>
+    </div>
+
+    <!-- MODAL: MOBILE VERIFICATION (본인인증 모달) -->
+    <div id="verification-modal" class="modal-overlay hidden">
+      <div class="modal-card glass-modal fade-in">
+        <div class="modal-header">
+          <h3>휴대폰 본인인증</h3>
+          <button type="button" class="modal-close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+          <form id="verification-form" onsubmit="return false;">
+            <div class="input-group">
+              <label for="verify-phone">휴대폰 번호</label>
+              <div class="input-with-btn">
+                <input type="tel" id="verify-phone" placeholder="010-0000-0000" required>
+                <button type="button" id="btn-send-code" class="btn btn-secondary text-nowrap">인증번호 전송</button>
+              </div>
+            </div>
+            
+            <div id="verification-code-group" class="input-group hidden">
+              <label for="verify-code">인증번호</label>
+              <div class="input-with-btn">
+                <input type="text" id="verify-code" placeholder="인증코드 6자리" required maxlength="6">
+                <button type="button" id="btn-confirm-code" class="btn btn-primary text-nowrap">인증 확인</button>
+              </div>
+              <span class="timer" id="verification-timer">03:00</span>
+            </div>
+          </form>
+          <div id="verification-message" class="modal-msg"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: ADD EVENT (행사 추가 모달) -->
+    <div id="add-event-modal" class="modal-overlay hidden">
+      <div class="modal-card glass-modal fade-in">
+        <div class="modal-header">
+          <h3>새 행사 추가🪶</h3>
+          <button type="button" class="modal-close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+          <form id="add-event-form" onsubmit="return false;">
+            <div class="input-group">
+              <label for="add-event-title-input">행사 이름</label>
+              <input type="text" id="add-event-title-input" placeholder="예: 동아리 뒤풀이, 축제 티켓팅" required>
+            </div>
+            <div class="input-group">
+              <label for="add-event-type-input">카테고리</label>
+              <select id="add-event-type-input">
+                <option value="뒤풀이">뒤풀이 🍻</option>
+                <option value="엠티">엠티 🏕️</option>
+                <option value="입실렌티">입실렌티 🦁</option>
+                <option value="기타">기타 ✨</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label for="add-event-dept-input">대상 학과</label>
+              <input type="text" id="add-event-dept-input" placeholder="예: 컴퓨터학과" required>
+            </div>
+            <div class="input-group">
+              <label for="add-event-desc-input">상세 설명</label>
+              <textarea id="add-event-desc-input" rows="2" placeholder="행사 장소, 회비, 주의사항 등을 적어주세요." required></textarea>
+            </div>
+            <div class="input-group">
+              <label for="add-event-target-input">신청 시작 일시</label>
+              <input type="datetime-local" id="add-event-target-input" required>
+            </div>
+            <button type="submit" class="btn btn-primary margin-top-md">행사 등록</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: FIND ID (아이디 찾기 모달) -->
+    <div id="find-id-modal" class="modal-overlay hidden">
+      <div class="modal-card glass-modal fade-in">
+        <div class="modal-header">
+          <h3>아이디 찾기</h3>
+          <button type="button" class="modal-close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+          <form id="find-id-form" onsubmit="return false;">
+            <div class="input-group">
+              <label for="find-id-name">이름</label>
+              <input type="text" id="find-id-name" placeholder="이름을 입력하세요" required>
+            </div>
+            <div class="input-group">
+              <label for="find-id-phone">휴대폰 번호</label>
+              <div class="input-with-btn">
+                <input type="tel" id="find-id-phone" placeholder="010-0000-0000" required>
+                <button type="button" id="btn-find-id-send-code" class="btn btn-secondary text-nowrap">인증번호 전송</button>
+              </div>
+            </div>
+            
+            <div id="find-id-code-group" class="input-group hidden">
+              <label for="find-id-code">인증번호</label>
+              <div class="input-with-btn">
+                <input type="text" id="find-id-code" placeholder="인증코드 6자리" required maxlength="6">
+                <button type="button" id="btn-find-id-confirm" class="btn btn-primary text-nowrap">인증 확인</button>
+              </div>
+              <span class="timer" id="find-id-timer">03:00</span>
+            </div>
+          </form>
+          <div id="find-id-result" class="find-result-box hidden">
+            <p class="result-label">조회된 아이디:</p>
+            <div id="find-id-display-value" class="result-value">-</div>
+          </div>
+          <div id="find-id-message" class="modal-msg"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: FIND PW (비밀번호 찾기 및 변경 모달) -->
+    <div id="find-pw-modal" class="modal-overlay hidden">
+      <div class="modal-card glass-modal fade-in">
+        <div class="modal-header">
+          <h3>비밀번호 재설정</h3>
+          <button type="button" class="modal-close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+          <form id="find-pw-form" onsubmit="return false;">
+            <div class="input-group">
+              <label for="find-pw-id">아이디</label>
+              <input type="text" id="find-pw-id" placeholder="아이디를 입력하세요" required>
+            </div>
+            <div class="input-group">
+              <label for="find-pw-phone">휴대폰 번호</label>
+              <div class="input-with-btn">
+                <input type="tel" id="find-pw-phone" placeholder="010-0000-0000" required>
+                <button type="button" id="btn-find-pw-send-code" class="btn btn-secondary text-nowrap">인증번호 전송</button>
+              </div>
+            </div>
+            
+            <div id="find-pw-code-group" class="input-group hidden">
+              <label for="find-pw-code">인증번호</label>
+              <div class="input-with-btn">
+                <input type="text" id="find-pw-code" placeholder="인증코드 6자리" required maxlength="6">
+                <button type="button" id="btn-find-pw-confirm" class="btn btn-primary text-nowrap">인증 확인</button>
+              </div>
+              <span class="timer" id="find-pw-timer">03:00</span>
+            </div>
+
+            <!-- New Password Entry (Shown only after verification success) -->
+            <div id="find-pw-reset-fields" class="hidden">
+              <div class="input-group margin-top-md">
+                <label for="find-pw-new">새로운 비밀번호</label>
+                <input type="password" id="find-pw-new" placeholder="새 비밀번호 입력" required>
+              </div>
+              <button type="button" id="btn-find-pw-submit" class="btn btn-primary margin-top-md">비밀번호 변경하기</button>
+            </div>
+          </form>
+          <div id="find-pw-message" class="modal-msg"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: REUSABLE CUSTOM DIALOG (Alert 대체) -->
+    <div id="custom-dialog-modal" class="modal-overlay hidden">
+      <div class="modal-card glass-modal text-center fade-in">
+        <div id="dialog-icon" class="dialog-icon">⚠️</div>
+        <h3 id="dialog-title" class="dialog-title">알림</h3>
+        <p id="dialog-message" class="dialog-message">메시지 내용</p>
+        <button type="button" id="btn-dialog-close" class="btn btn-primary margin-top-md" style="width: 100%;">확인</button>
+      </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div id="toast-container" class="toast-container"></div>
+
+  </div>
+
+  <!-- Scripts -->
+  <script src="app.js"></script>
+</body>
+</html>
